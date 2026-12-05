@@ -80,6 +80,11 @@ python3 codex_sessions_mcp.py --read latest --export recap.md
 
 > Want a ready-to-use agent workflow prompt? See [`examples/skill/SKILL.md`](examples/skill/SKILL.md).
 
+## Contributors
+
+- [@WWandP](https://github.com/WWandP) — Creator & maintainer
+- **Antigravity (Google DeepMind)** — Co-developer & design collaborator
+
 ## License
 
 MIT © [WWandP](https://github.com/WWandP)

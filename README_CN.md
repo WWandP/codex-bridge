@@ -80,6 +80,11 @@ python3 codex_sessions_mcp.py --read latest --export recap.md
 
 > 配套的双 Agent 协同 Skill 模板见 [`examples/skill/SKILL.md`](examples/skill/SKILL.md)。
 
+## 贡献者
+
+- [@WWandP](https://github.com/WWandP) — 发起人与维护者
+- **Antigravity (Google DeepMind)** — 合作开发与设计协作
+
 ## 开源协议
 
 MIT © [WWandP](https://github.com/WWandP)
