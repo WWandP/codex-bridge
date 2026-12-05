@@ -1,0 +1,21 @@
+# Local SQLite index & user overrides (NEVER commit personal transcripts)
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+synonyms.json
+
+# Python build & cache artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.venv/
+venv/
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/

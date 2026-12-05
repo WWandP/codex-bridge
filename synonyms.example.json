@@ -1,0 +1,5 @@
+{
+  "kv": ["cache", "kv-cache"],
+  "auth": ["oauth", "login", "token"],
+  "perf": ["benchmark", "latency", "throughput"]
+}
