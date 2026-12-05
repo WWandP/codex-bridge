@@ -16,19 +16,19 @@
 ---
 
 <p align="center">
-  <img src="docs/images/architecture.svg" alt="codex-bridge Dual-Agent Relay Architecture" width="100%" />
+  <img src="docs/images/hero_comic.jpg" alt="Codex is great at coding, terrible at talking — codex-bridge + AGY translates it for you" width="100%" />
 </p>
 
 ## Why `codex-bridge`?
 
-If you use **OpenAI Codex** heavily for real engineering work, you probably know both sides of it:
+Let's be honest about **OpenAI Codex**:
 
-- **The superpower**: Codex is an unstoppable executor — great at grinding through long builds, debugging tricky failures, and running iterative experiments locally or over remote SSH.
-- **The pain**: Codex is **extremely verbose**. A single intense session in `~/.codex/sessions/**/*.jsonl` easily balloons to **20–50 MB** of raw shell dumps, trial-and-error commentary, and long reasoning traces. Reading through it manually is exhausting, and feeding raw logs into another agent blows up its context window.
+- **It's a beast at getting work done** — grinding through nasty builds, debugging over remote SSH, running 40-turn optimization loops without complaining.
+- **It just can't talk like a human** — ask it what happened and you get a **38 MB JSONL waterfall** of raw shell dumps, `stderr exit 1`, retry loops, and wall-of-text reasoning. Reading it yourself is exhausting, and dumping it into another agent blows up your context window.
 
-**The solution: a dual-agent relay workflow.**
+**The fix: pair your hardworking-but-verbose Codex with a smooth-talking hub agent.**
 
-Use **Antigravity (AGY)**, **Claude Code**, or **Cursor** as your calm, concise **hub & reviewer**, while **Codex** stays focused on heavy execution. `codex-bridge` connects the two with zero external dependencies:
+Use **Antigravity (AGY)**, **Claude Code**, or **Cursor** as your calm **translator, reviewer, and relay hub**, while **Codex** keeps doing the heavy lifting in the background. `codex-bridge` sits cleanly in the middle with zero external dependencies:
 
 | Pain Point with Raw Codex Logs | How `codex-bridge` Solves It |
 | --- | --- |
@@ -42,6 +42,13 @@ Use **Antigravity (AGY)**, **Claude Code**, or **Cursor** as your calm, concise 
 ---
 
 ## Dual-Agent Loop in Action
+
+<details>
+<summary>View full technical architecture diagram</summary>
+<p align="center">
+  <img src="docs/images/architecture.svg" alt="codex-bridge Technical Architecture" width="100%" />
+</p>
+</details>
 
 ```mermaid
 sequenceDiagram

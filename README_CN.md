@@ -16,19 +16,19 @@
 ---
 
 <p align="center">
-  <img src="docs/images/architecture_cn.svg" alt="codex-bridge 双 Agent 协同中转架构图" width="100%" />
+  <img src="docs/images/hero_comic_cn.jpg" alt="Codex 干活能力不错就是说话太啰嗦 — codex-bridge + AGY 帮你翻译成人话" width="100%" />
 </p>
 
 ## 为什么做 `codex-bridge`？
 
-如果你在真实工程中重度使用 **OpenAI Codex**，一定深有体会：
+实话实说，**OpenAI Codex** 的特点非常鲜明：
 
-- **它的强项**：执行力极强 —— 死磕编译报错、连远程 SSH 跑实验、连续几十轮迭代调优非常顺手。
-- **它的痛点**：**过程极其啰嗦**。一次高强度排查下来，`~/.codex/sessions/**/*.jsonl` 动辄涨到 **20–50 MB**，里面混杂着海量 shell 输出、反复试错和长篇推理。人肉翻看非常费眼，直接塞给另一个 Agent 更是瞬间打爆上下文。
+- **干活能力确实顶** —— 死磕编译报错、连远程 SSH 跑实验、连续几十轮自己改代码调优，吃苦耐劳不含糊。
+- **就是说话不太像人** —— 问它干得怎么样了，动不动就在 `~/.codex/sessions/**/*.jsonl` 里吐出 **30–50 MB 啰里八嗦的流水账**：满屏 shell 日志、反复试错、报错堆栈和长篇推理。人肉翻看极其费眼，直接塞给别的 Agent 又会瞬间打爆上下文。
 
-**破局思路：用 Antigravity (AGY) / Claude Code / Cursor 当你的“中转站 & 指挥官”。**
+**破局思路：给“干活猛但不会说话”的 Codex 配一个会说人话的“中转站 / 翻译官”。**
 
-让 **Codex** 专注后台重度执行，让你只和 **AGY / Claude Code / Cursor** 这一个清爽的窗口对话——看精炼复盘、核对代码、写文档周报、拍板下一步方案，再通过 `codex-bridge` 一键把清晰指令派回 Codex。
+让 **Codex** 专注在后台埋头干苦力，用 **Antigravity (AGY)**、**Claude Code** 或 **Cursor** 站在台前跟你对话——把 38MB 啰嗦日志翻译成 5 行大白话结论、帮你核对代码写复盘、拍板下一步后再派回 Codex。`codex-bridge` 就是中间那条零依赖的桥梁：
 
 | 直接看 Codex 原始会话的痛点 | `codex-bridge` 的解法 |
 | --- | --- |
@@ -42,6 +42,13 @@
 ---
 
 ## 双 Agent 闭环工作流
+
+<details>
+<summary>点击展开完整技术架构图</summary>
+<p align="center">
+  <img src="docs/images/architecture_cn.svg" alt="codex-bridge 技术架构图" width="100%" />
+</p>
+</details>
 
 ```mermaid
 sequenceDiagram
