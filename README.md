@@ -14,7 +14,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/images/hero_comic.jpg" alt="codex-bridge dual-agent workflow" width="100%" />
+  <img src="docs/images/codex_bridge_hero.jpg" alt="codex-bridge dual-agent workflow" width="100%" />
 </p>
 
 ## Why

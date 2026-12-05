@@ -14,7 +14,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/images/hero_comic.jpg" alt="codex-bridge 双 Agent 协同工作流" width="100%" />
+  <img src="docs/images/codex_bridge_hero.jpg" alt="codex-bridge 双 Agent 协同工作流" width="100%" />
 </p>
 
 ## 背景
