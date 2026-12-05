@@ -2,7 +2,7 @@
 
 # codex-bridge
 
-**零三方依赖的本地 MCP 服务与 CLI —— 让其他 AI Agent 高效检索、增量读取、盯状态并向本地 OpenAI Codex 会话交接任务。**
+**一个本地 MCP 桥梁 —— 让其他 AI Agent 读取、检索、监控并调度你的本地 OpenAI Codex 会话。**
 
 [![CI](https://github.com/WWandP/codex-bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/WWandP/codex-bridge/actions/workflows/ci.yml)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)

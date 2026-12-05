@@ -2,7 +2,7 @@
 
 # codex-bridge
 
-**Zero-dependency MCP server & CLI to search, incrementally read, monitor, and hand off local OpenAI Codex sessions across AI agents.**
+**An MCP bridge that lets other AI agents read, search, monitor, and steer your local OpenAI Codex sessions.**
 
 [![CI](https://github.com/WWandP/codex-bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/WWandP/codex-bridge/actions/workflows/ci.yml)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)

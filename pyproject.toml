@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "codex-bridge"
 version = "0.2.0"
-description = "Zero-dependency MCP server & CLI to search, incrementally read, monitor, and hand off local OpenAI Codex sessions across AI agents."
+description = "An MCP bridge that lets other AI agents read, search, monitor, and steer your local OpenAI Codex sessions."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.9"
