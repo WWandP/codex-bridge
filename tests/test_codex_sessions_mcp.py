@@ -237,18 +237,23 @@ def main() -> None:
 
         import codex_mcp.server as srv_mod
         calls = []
-        orig_run, orig_find = srv_mod.subprocess.run, CodexMcpServer.find_codex_bin
+        clip_calls = []
+        orig_run = srv_mod.subprocess.run
+        orig_find = CodexMcpServer.find_codex_bin
+        orig_clip = CodexMcpServer._copy_to_clipboard
         CodexMcpServer.find_codex_bin = staticmethod(lambda: "/usr/local/bin/codex")
+        CodexMcpServer._copy_to_clipboard = staticmethod(lambda msg: (clip_calls.append(msg), "pbcopy")[1])
         srv_mod.subprocess.run = lambda cmd, **kw: (calls.append((cmd, kw.get("input"))), subprocess.CompletedProcess(cmd, 0, stdout="Queued ok", stderr=""))[1]
         try:
             ho = srv.handoff_to_codex({"message": "Continue cache_pool.py", "mode": "both"})
-            assert "Queued ok" in ho and "copied to clipboard" in ho
+            assert "Queued ok" in ho and "copied to clipboard" in ho and clip_calls == ["Continue cache_pool.py"]
             calls.clear()
             srv.handoff_to_codex({"message": "Run now", "mode": "queue", "auto_resume": True})
             assert "--resume" in calls[0][0]
         finally:
             srv_mod.subprocess.run = orig_run
             CodexMcpServer.find_codex_bin = orig_find
+            CodexMcpServer._copy_to_clipboard = orig_clip
 
         srv.read_watermarks.clear()
         assert '<turn n="9">' in srv.read_codex_session({"session_id": sid})

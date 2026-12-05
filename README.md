@@ -1,27 +1,66 @@
+<div align="center">
+
 # codex-bridge
 
-Zero-dependency MCP server & CLI to search, incrementally read, monitor, and hand off local OpenAI Codex sessions across AI agents.
+**Zero-dependency MCP server & CLI to search, incrementally read, monitor, and hand off local OpenAI Codex sessions across AI agents.**
 
-> 零三方 Python 依赖的本地 MCP 服务与 CLI 工具，让其他 Coding Agent（Antigravity / Claude Code / Cursor / Windsurf 等）高效检索、增量读取、监控状态、总结归档并向本地 OpenAI Codex 会话交接任务。
+[![CI](https://github.com/WWandP/codex-bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/WWandP/codex-bridge/actions/workflows/ci.yml)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9+-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
+[![Dependencies: Zero](https://img.shields.io/badge/dependencies-zero-10B981.svg)](#)
+[![License: MIT](https://img.shields.io/badge/license-MIT-6366F1.svg)](LICENSE)
+
+**English** | [简体中文](README_CN.md)
+
+</div>
 
 ---
 
-## Why This Exists
+<p align="center">
+  <img src="docs/images/architecture.svg" alt="codex-bridge Dual-Agent Relay Architecture" width="100%" />
+</p>
 
-When running a **dual-agent workflow** (e.g., using one agent for architecture review, research, or documentation while Codex executes code edits and remote SSH runs):
+## Why `codex-bridge`?
 
-- Raw Codex rollout JSONL files (`~/.codex/sessions/**/*.jsonl`) are noisy and can easily grow to **20–50 MB**.
-- Re-reading the whole transcript on every follow-up wastes massive context tokens.
-- You constantly switch windows to check whether Codex finished or to paste decisions back.
+If you use **OpenAI Codex** heavily for real engineering work, you probably know both sides of it:
 
-`codex-bridge` solves this with:
-- **Zero third-party dependencies** — pure Python stdlib (`sqlite3` + FTS5 trigram).
-- **Token-efficient output** — TOON tables for lists/search, XML+YAML+Markdown transcripts, semantic tool folding, and Head+Tail budget compaction (`max_chars`).
-- **Two-level incremental reading (`only_new=true`)** — tracks per-session read watermarks in memory (down to mid-turn replies) and falls back to saved SQLite digests (`<prior_digest>`) across restarts.
-- **Scoped `<meta>`** — sliced/incremental reads scope `tool_activity`, `modified_files`, `commits`, `branches`, and `failed_tools` to the requested turns.
-- **Remote SSH git artifact extraction** — automatically extracts `branches`, `commits`, and `modified_files` from `git commit` / `git diff` / `git status` outputs (including JSON-wrapped `js_repl` outputs).
-- **Ultra-lightweight status check (`get_session_status`)** — reads only the tail of the rollout JSONL to report `running`/`idle`, `turns_total`, `last_updated_at`, `current_activity`, `latest_commit`, with optional short polling (`wait_seconds`).
-- **Handoff back to Codex (`handoff_to_codex`)** — sends instructions back via `codex queue` (optional `--resume`) and cross-platform clipboard (`pbcopy` / `wl-copy` / `xclip` / `xsel` / `clip`).
+- **The superpower**: Codex is an unstoppable executor — great at grinding through long builds, debugging tricky failures, and running iterative experiments locally or over remote SSH.
+- **The pain**: Codex is **extremely verbose**. A single intense session in `~/.codex/sessions/**/*.jsonl` easily balloons to **20–50 MB** of raw shell dumps, trial-and-error commentary, and long reasoning traces. Reading through it manually is exhausting, and feeding raw logs into another agent blows up its context window.
+
+**The solution: a dual-agent relay workflow.**
+
+Use **Antigravity (AGY)**, **Claude Code**, or **Cursor** as your calm, concise **hub & reviewer**, while **Codex** stays focused on heavy execution. `codex-bridge` connects the two with zero external dependencies:
+
+| Pain Point with Raw Codex Logs | How `codex-bridge` Solves It |
+| --- | --- |
+| 30 MB JSONL full of noisy shell outputs & boilerplate | Strips system wrappers, folds tools semantically, Head+Tail compacts to `<60 KB` clean XML+YAML |
+| Re-reading full history on every follow-up wastes tokens | **Two-level incremental cursor (`only_new=true`)** — tracks mid-turn watermarks in memory + `<prior_digest>` across restarts |
+| Old Turn 1–3 errors pollute the header when checking Turn 22 | **Scoped `<meta>`** — sliced/incremental reads filter `tool_activity`, `modified_files`, `commits`, and `failed_tools` to only the requested turns |
+| Remote SSH commits & changed files are buried in tool dumps | Auto-unwraps `js_repl`/shell outputs to extract `branches`, `commits`, and `modified_files` |
+| Constantly switching windows to see if Codex finished | **`get_session_status`** reads only the JSONL tail to report `running`/`idle`, `turns_total`, `current_activity`, `latest_commit` (with optional `wait_seconds`) |
+| Copy-pasting decisions back to Codex manually | **`handoff_to_codex`** dispatches crisp instructions via `codex queue` (optional `auto_resume=true`) and cross-platform clipboard |
+
+---
+
+## Dual-Agent Loop in Action
+
+```mermaid
+sequenceDiagram
+    actor You
+    participant Hub as Hub Agent (AGY / Claude / Cursor)
+    participant Bridge as codex-bridge (MCP)
+    participant Codex as OpenAI Codex (Local / SSH)
+
+    You->>Hub: "Check how Codex's optimization run is going"
+    Hub->>Bridge: get_session_status(session_id="latest")
+    Bridge-->>Hub: state: idle, turns: 24, latest_commit: 0b13c03c
+    Hub->>Bridge: read_codex_session(only_new=true)
+    Bridge-->>Hub: Scoped <meta> (commits, files, errors) + new turns only
+    Hub-->>You: Concise 5-line recap + verified trade-offs
+    You->>Hub: "Looks good. Tell Codex to run the next ablation."
+    Hub->>Bridge: handoff_to_codex(message=..., auto_resume=true)
+    Bridge->>Codex: codex queue --thread <id> --resume
+    Hub->>Bridge: save_session_digest(...)
+```
 
 ---
 
@@ -78,15 +117,15 @@ claude mcp add codex-bridge -- python3 /path/to/codex-bridge/codex_sessions_mcp.
 
 | Tool | Purpose |
 | --- | --- |
-| `list_codex_sessions` | List recent Codex sessions with `repo_filter`, `host_filter`, `cwd_filter`, `days` |
-| `search_codex_sessions` | Full-text FTS5 trigram search + optional domain synonym expansion |
-| `read_codex_session` | Clean, budget-compacted transcript (`summary`/`conversation`/`full`, `only_new`, `since_turn`, `last_turns`, `turn_start..turn_end`) |
-| `search_in_session` | Locate matching turn numbers & snippets inside a single long session |
-| `get_session_status` | Fast tail-only check: `running`/`idle`, `turns_total`, `last_updated_at`, `current_activity`, `latest_commit`, optional `wait_seconds` |
-| `list_facets` | Aggregated repos, SSH hosts, branches, cwds, models, date range, digest coverage |
-| `save_session_digest` | Save structured digest (`summary`, `key_decisions`, `modified_files`, `pitfalls`) to SQLite |
-| `get_session_digests` | Query saved digests for reports, or find missing/stale digests (`only_missing=true`) |
-| `handoff_to_codex` | Send a prompt back to a Codex thread via `codex queue` (optional `auto_resume=true`) and/or system clipboard |
+| `list_codex_sessions` | List recent Codex sessions in compact TOON format (`repo_filter`, `host_filter`, `cwd_filter`, `days`) |
+| `search_codex_sessions` | SQLite FTS5 trigram search + optional domain synonym expansion |
+| `read_codex_session` | Cleaned, budget-compacted transcript (`summary`/`conversation`/`full`, `only_new`, `since_turn`, `last_turns`, `turn_start..turn_end`) |
+| `search_in_session` | Jump to matching turn numbers & snippets inside a single long session |
+| `get_session_status` | Ultra-lightweight tail check: `running`/`idle`, `turns_total`, `last_updated_at`, `current_activity`, `latest_commit`, optional `wait_seconds` |
+| `list_facets` | Aggregated repos, SSH hosts, branches, cwds, models, date range, and digest coverage |
+| `save_session_digest` | Persist structured digest (`summary`, `key_decisions`, `modified_files`, `pitfalls`) in SQLite |
+| `get_session_digests` | Query saved digests for reports, or list missing/stale digests (`only_missing=true`) |
+| `handoff_to_codex` | Send instructions back to a Codex thread via `codex queue` (optional `auto_resume=true`) and/or system clipboard |
 
 ---
 
@@ -120,9 +159,9 @@ python3 codex_sessions_mcp.py --read latest --export session_recap.md
 
 ---
 
-## Optional Agent Skill
+## Ready-to-Use Agent Skill
 
-See [`examples/skill/SKILL.md`](examples/skill/SKILL.md) for a ready-to-use agent skill prompt that teaches your assistant how to use `get_session_status`, `read_codex_session(only_new=True)`, code verification, digests, and `handoff_to_codex`.
+See [`examples/skill/SKILL.md`](examples/skill/SKILL.md) for a drop-in skill prompt that teaches your hub agent how to combine `get_session_status`, `read_codex_session(only_new=True)`, code verification, digests, and `handoff_to_codex`.
 
 ---
 
@@ -134,4 +173,4 @@ python3 tests/test_codex_sessions_mcp.py
 
 ## License
 
-MIT
+MIT © [WWandP](https://github.com/WWandP)
