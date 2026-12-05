@@ -23,12 +23,12 @@
 
 Let's be honest about **OpenAI Codex**:
 
-- **It's a beast at getting work done** — grinding through nasty builds, debugging over remote SSH, running 40-turn optimization loops without complaining.
-- **It just can't talk like a human** — ask it what happened and you get a **38 MB JSONL waterfall** of raw shell dumps, `stderr exit 1`, retry loops, and wall-of-text reasoning. Reading it yourself is exhausting, and dumping it into another agent blows up your context window.
+- **It's a beast at getting work done** — grinding through nasty builds, debugging over remote SSH, and running 40-turn optimization loops without complaining.
+- **Its communication is painfully defensive** — even when it nailed the fix, Codex loves burying the lead under layers of cautious hedging (*"Note that this does not necessarily mean..."*, *"This should not be interpreted as a guarantee..."*, *"Without full end-to-end verification, we cannot conclude..."*) — plus **30–50 MB** of raw JSONL shell dumps. Reading it yourself is exhausting, and feeding raw logs into another agent blows up your context window.
 
-**The fix: pair your hardworking-but-verbose Codex with a smooth-talking hub agent.**
+**The fix: pair your hardworking-but-defensive Codex with a straight-talking hub agent.**
 
-Use **Antigravity (AGY)**, **Claude Code**, or **Cursor** as your calm **translator, reviewer, and relay hub**, while **Codex** keeps doing the heavy lifting in the background. `codex-bridge` sits cleanly in the middle with zero external dependencies:
+Use **Antigravity (AGY)**, **Claude Code**, or **Cursor** as your calm **translator, reviewer, and relay hub** — stripping away the defensive disclaimers and log noise so you get crisp conclusions, verified diffs, and clear next steps, while **Codex** keeps doing the heavy lifting in the background. `codex-bridge` sits cleanly in the middle with zero external dependencies:
 
 | Pain Point with Raw Codex Logs | How `codex-bridge` Solves It |
 | --- | --- |
